@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GridSplit Pro - Premium 2D Oyun Asset Parçalayıcı</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS Style -->
+    <link rel="stylesheet" href="style.css">
+    <!-- JSZip for client-side zipping -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Background decorative glows -->
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+
+        <!-- Sidebar / Controls Panel -->
+        <aside class="sidebar">
+            <header class="app-header">
+                <div class="logo">
+                    <i class="fa-solid fa-scissors brand-icon"></i>
+                    <h1>GridSplit<span>Pro</span></h1>
+                </div>
+                <p class="tagline">Oyun Assetleri ve Sprite Sheet Bölücü</p>
+            </header>
+
+            <section class="control-section">
+                <!-- File Drop Zone -->
+                <div class="drop-zone" id="dropZone">
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                    <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+                    <p class="drop-text">Görseli buraya sürükleyin veya <span>tıklayın</span></p>
+                    <span class="file-info" id="fileInfo">Dizindeki <strong>Gemini_Generated_Image_ngtmptngtmptngtm.png</strong> dosyasını seçebilirsiniz.</span>
+                </div>
+
+                <!-- Splitting Modes -->
+                <div class="mode-toggle">
+                    <button class="mode-btn active" id="btnGridMode" data-mode="grid">
+                        <i class="fa-solid fa-table-cells"></i> Grid Modu
+                    </button>
+                    <button class="mode-btn" id="btnPixelMode" data-mode="pixel">
+                        <i class="fa-solid fa-ruler-combined"></i> Piksel Modu
+                    </button>
+                </div>
+
+                <!-- Grid Mode Parameters -->
+                <div class="params-group" id="gridParams">
+                    <div class="input-row">
+                        <div class="input-control">
+                            <label for="inputCols">Sütun Sayısı</label>
+                            <div class="number-wrapper">
+                                <input type="number" id="inputCols" value="4" min="1">
+                                <span class="unit">adet</span>
+                            </div>
+                        </div>
+                        <div class="input-control">
+                            <label for="inputRows">Satır Sayısı</label>
+                            <div class="number-wrapper">
+                                <input type="number" id="inputRows" value="4" min="1">
+                                <span class="unit">adet</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pixel Mode Parameters -->
+                <div class="params-group hidden" id="pixelParams">
+                    <div class="input-row">
+                        <div class="input-control">
+                            <label for="cellWidth">Genişlik (W)</label>
+                            <div class="number-wrapper">
+                                <input type="number" id="cellWidth" value="64" min="1">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                        <div class="input-control">
+                            <label for="cellHeight">Yükseklik (H)</label>
+                            <div class="number-wrapper">
+                                <input type="number" id="cellHeight" value="64" min="1">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Alignment Parameters -->
+                <div class="accordion">
+                    <button class="accordion-trigger" id="accordionTrigger">
+                        <span><i class="fa-solid fa-sliders"></i> Gelişmiş Hizalama (Boşluk/Ofset)</span>
+                        <i class="fa-solid fa-chevron-down chevron"></i>
+                    </button>
+                    <div class="accordion-content hidden" id="accordionContent">
+                        <div class="input-row">
+                            <div class="input-control">
+                                <label for="offsetX">Başlangıç X (Ofset)</label>
+                                <input type="number" id="offsetX" value="0" min="0">
+                            </div>
+                            <div class="input-control">
+                                <label for="offsetY">Başlangıç Y (Ofset)</label>
+                                <input type="number" id="offsetY" value="0" min="0">
+                            </div>
+                        </div>
+                        <div class="input-row mt-2">
+                            <div class="input-control">
+                                <label for="spacingX">Yatay Boşluk (Spacing)</label>
+                                <input type="number" id="spacingX" value="0" min="0">
+                            </div>
+                            <div class="input-control">
+                                <label for="spacingY">Dikey Boşluk (Spacing)</label>
+                                <input type="number" id="spacingY" value="0" min="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Preferences -->
+                <div class="export-settings">
+                    <h3>Dışa Aktarma Ayarları</h3>
+                    <div class="input-control">
+                        <label for="prefixInput">Dosya Ön Eki</label>
+                        <input type="text" id="prefixInput" value="sprite_">
+                    </div>
+                    <div class="input-control mt-2">
+                        <label for="formatSelect">Dosya Formatı</label>
+                        <select id="formatSelect">
+                            <option value="image/png">PNG (Şeffaf Arka Plan)</option>
+                            <option value="image/jpeg">JPEG (Kayıplı/Küçük Boyut)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button class="btn-primary" id="btnExportAll" disabled>
+                    <span class="btn-text"><i class="fa-solid fa-file-zipper"></i> Tümünü Böl ve ZIP İndir</span>
+                    <span class="btn-loading hidden"><i class="fa-solid fa-spinner fa-spin"></i> İşleniyor...</span>
+                </button>
+
+                <!-- Status Progress -->
+                <div class="progress-container hidden" id="progressContainer">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <span class="progress-text" id="progressText">0% tamamlandı</span>
+                </div>
+            </section>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="workspace">
+            <div class="workspace-header">
+                <div class="image-meta" id="imageMeta">
+                    <span class="meta-item"><i class="fa-regular fa-image"></i> Görsel yüklenmedi</span>
+                </div>
+                <div class="workspace-actions">
+                    <button class="action-btn" id="btnZoomIn" title="Yakınlaştır"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                    <button class="action-btn" id="btnZoomOut" title="Uzaklaştır"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                    <button class="action-btn" id="btnZoomReset" title="Sıfırla"><i class="fa-solid fa-arrows-to-eye"></i></button>
+                </div>
+            </div>
+
+            <!-- Visual Canvas Board -->
+            <div class="board-wrapper" id="boardWrapper">
+                <div class="grid-board" id="gridBoard">
+                    <div class="board-placeholder" id="boardPlaceholder">
+                        <i class="fa-solid fa-images placeholder-icon"></i>
+                        <p>Düzenleyiciyi başlatmak için bir resim yükleyin</p>
+                        <span>Sürükleyip bırakabilir veya sol taraftaki alana tıklayabilirsiniz.</span>
+                    </div>
+                    <img id="sourceImage" src="" alt="Source Sprite Sheet" style="display: none;">
+                    <canvas id="overlayCanvas"></canvas>
+                </div>
+            </div>
+        </main>
+
+        <!-- Cell Details Inspector (Popup Drawer) -->
+        <div class="cell-inspector hidden" id="cellInspector">
+            <div class="inspector-header">
+                <h3>Kare Detayı</h3>
+                <button class="close-btn" id="btnCloseInspector"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="inspector-body">
+                <div class="preview-box">
+                    <canvas id="cellPreviewCanvas"></canvas>
+                </div>
+                <div class="inspector-info">
+                    <p><strong>Dizin:</strong> <span id="inspectorIndex">#0 (0, 0)</span></p>
+                    <p><strong>Konum:</strong> <span id="inspectorCoords">X: 0, Y: 0</span></p>
+                    <p><strong>Boyut:</strong> <span id="inspectorSize">64x64 px</span></p>
+                </div>
+                <button class="btn-secondary" id="btnDownloadCell">
+                    <i class="fa-solid fa-download"></i> Bu Kareyi İndir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
