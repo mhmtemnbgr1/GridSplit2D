@@ -3,25 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GridSplit Pro - Premium 2D Oyun Asset Parçalayıcı</title>
-    <!-- Google Fonts -->
+    <title>GridSplit Pro - 2D Oyun Asset Parçalayıcı</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <!-- FontAwesome for Premium Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- CSS Style -->
     <link rel="stylesheet" href="style.css">
-    <!-- JSZip for client-side zipping -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
     <div class="app-container">
-        <!-- Background decorative glows -->
         <div class="glow-orb orb-1"></div>
         <div class="glow-orb orb-2"></div>
 
-        <!-- Sidebar / Controls Panel -->
+        <!-- Sol panel: ayarlar -->
         <aside class="sidebar">
             <header class="app-header">
                 <div class="logo">
@@ -32,176 +27,301 @@
             </header>
 
             <section class="control-section">
-                <!-- File Drop Zone -->
-                <div class="drop-zone" id="dropZone">
-                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Görsel yükle">
+                    <input type="file" id="fileInput" accept="image/*" hidden>
                     <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
-                    <p class="drop-text">Görseli buraya sürükleyin veya <span>tıklayın</span></p>
-                    <span class="file-info" id="fileInfo">Dizindeki <strong>Gemini_Generated_Image_ngtmptngtmptngtm.png</strong> dosyasını seçebilirsiniz.</span>
+                    <p class="drop-text">Görseli sürükleyin, <span>tıklayın</span> veya <kbd>Ctrl</kbd>+<kbd>V</kbd> ile yapıştırın</p>
+                    <span class="file-info" id="fileInfo">PNG, JPG, WebP, GIF desteklenir. Her şey tarayıcınızda işlenir.</span>
                 </div>
 
-                <!-- Splitting Modes -->
-                <div class="mode-toggle">
-                    <button class="mode-btn active" id="btnGridMode" data-mode="grid">
-                        <i class="fa-solid fa-table-cells"></i> Grid Modu
-                    </button>
-                    <button class="mode-btn" id="btnPixelMode" data-mode="pixel">
-                        <i class="fa-solid fa-ruler-combined"></i> Piksel Modu
-                    </button>
+                <div class="mode-toggle" role="tablist">
+                    <button class="mode-btn active" id="btnGridMode" data-mode="grid" title="Satır / sütun sayısına göre böl"><i class="fa-solid fa-table-cells"></i> Grid</button>
+                    <button class="mode-btn" id="btnPixelMode" data-mode="pixel" title="Sabit piksel boyutuna göre böl"><i class="fa-solid fa-ruler-combined"></i> Piksel</button>
+                    <button class="mode-btn" id="btnAutoMode" data-mode="auto" title="Sprite'ları otomatik algıla"><i class="fa-solid fa-wand-magic-sparkles"></i> Otomatik</button>
                 </div>
 
-                <!-- Grid Mode Parameters -->
+                <!-- Grid -->
                 <div class="params-group" id="gridParams">
                     <div class="input-row">
                         <div class="input-control">
-                            <label for="inputCols">Sütun Sayısı</label>
-                            <div class="number-wrapper">
-                                <input type="number" id="inputCols" value="4" min="1">
-                                <span class="unit">adet</span>
-                            </div>
+                            <label for="inputCols">Sütun</label>
+                            <div class="number-wrapper"><input type="number" id="inputCols" value="4" min="1"><span class="unit">adet</span></div>
                         </div>
                         <div class="input-control">
-                            <label for="inputRows">Satır Sayısı</label>
-                            <div class="number-wrapper">
-                                <input type="number" id="inputRows" value="4" min="1">
-                                <span class="unit">adet</span>
-                            </div>
+                            <label for="inputRows">Satır</label>
+                            <div class="number-wrapper"><input type="number" id="inputRows" value="4" min="1"><span class="unit">adet</span></div>
                         </div>
+                    </div>
+                    <div class="chips" id="gridPresets">
+                        <button class="chip" data-cols="1" data-rows="1">1×1</button>
+                        <button class="chip" data-cols="2" data-rows="2">2×2</button>
+                        <button class="chip" data-cols="3" data-rows="3">3×3</button>
+                        <button class="chip" data-cols="4" data-rows="4">4×4</button>
+                        <button class="chip" data-cols="8" data-rows="8">8×8</button>
+                        <button class="chip" id="btnSwapGrid" title="Satır ve sütunu değiştir"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
                     </div>
                 </div>
 
-                <!-- Pixel Mode Parameters -->
+                <!-- Piksel -->
                 <div class="params-group hidden" id="pixelParams">
                     <div class="input-row">
                         <div class="input-control">
                             <label for="cellWidth">Genişlik (W)</label>
-                            <div class="number-wrapper">
-                                <input type="number" id="cellWidth" value="64" min="1">
-                                <span class="unit">px</span>
-                            </div>
+                            <div class="number-wrapper"><input type="number" id="cellWidth" value="64" min="1"><span class="unit">px</span></div>
                         </div>
                         <div class="input-control">
                             <label for="cellHeight">Yükseklik (H)</label>
-                            <div class="number-wrapper">
-                                <input type="number" id="cellHeight" value="64" min="1">
-                                <span class="unit">px</span>
-                            </div>
+                            <div class="number-wrapper"><input type="number" id="cellHeight" value="64" min="1"><span class="unit">px</span></div>
+                        </div>
+                    </div>
+                    <div class="chips" id="pixelPresets">
+                        <button class="chip" data-size="16">16</button>
+                        <button class="chip" data-size="32">32</button>
+                        <button class="chip" data-size="48">48</button>
+                        <button class="chip" data-size="64">64</button>
+                        <button class="chip" data-size="128">128</button>
+                        <button class="chip" data-size="256">256</button>
+                    </div>
+                </div>
+
+                <!-- Otomatik -->
+                <div class="params-group hidden" id="autoParams">
+                    <p class="hint"><i class="fa-solid fa-circle-info"></i> Görseldeki ayrı duran nesneleri (şeffaf veya düz arka plan) algılayıp kutular.</p>
+                    <div class="input-row">
+                        <div class="input-control">
+                            <label for="autoTol" title="Arka plan renginden ne kadar farklı olan piksel nesne sayılır">Hassasiyet</label>
+                            <input type="number" id="autoTol" value="24" min="0" max="255">
+                        </div>
+                        <div class="input-control">
+                            <label for="autoMin" title="Bundan küçük nesneler yok sayılır">Min. boyut (px)</label>
+                            <input type="number" id="autoMin" value="8" min="1">
+                        </div>
+                    </div>
+                    <div class="input-row mt-2">
+                        <div class="input-control">
+                            <label for="autoGap" title="Bu mesafeden yakın parçalar birleştirilir">Birleştirme (px)</label>
+                            <input type="number" id="autoGap" value="2" min="0">
+                        </div>
+                        <div class="input-control">
+                            <label for="autoPad" title="Her kutuya eklenen kenar boşluğu">Kenar payı (px)</label>
+                            <input type="number" id="autoPad" value="0" min="0">
                         </div>
                     </div>
                 </div>
 
-                <!-- Advanced Alignment Parameters -->
-                <div class="accordion">
-                    <button class="accordion-trigger" id="accordionTrigger">
-                        <span><i class="fa-solid fa-sliders"></i> Gelişmiş Hizalama (Boşluk/Ofset)</span>
+                <div class="stats-line" id="cellStats">—</div>
+
+                <!-- Gelişmiş hizalama -->
+                <div class="accordion" id="accAlign">
+                    <button class="accordion-trigger" type="button">
+                        <span><i class="fa-solid fa-sliders"></i> Ofset ve Boşluk</span>
                         <i class="fa-solid fa-chevron-down chevron"></i>
                     </button>
-                    <div class="accordion-content hidden" id="accordionContent">
+                    <div class="accordion-content hidden">
                         <div class="input-row">
-                            <div class="input-control">
-                                <label for="offsetX">Başlangıç X (Ofset)</label>
-                                <input type="number" id="offsetX" value="0" min="0">
-                            </div>
-                            <div class="input-control">
-                                <label for="offsetY">Başlangıç Y (Ofset)</label>
-                                <input type="number" id="offsetY" value="0" min="0">
-                            </div>
+                            <div class="input-control"><label for="offsetX">Başlangıç X</label><input type="number" id="offsetX" value="0" min="0"></div>
+                            <div class="input-control"><label for="offsetY">Başlangıç Y</label><input type="number" id="offsetY" value="0" min="0"></div>
                         </div>
                         <div class="input-row mt-2">
-                            <div class="input-control">
-                                <label for="spacingX">Yatay Boşluk (Spacing)</label>
-                                <input type="number" id="spacingX" value="0" min="0">
+                            <div class="input-control"><label for="spacingX">Yatay Boşluk</label><input type="number" id="spacingX" value="0" min="0"></div>
+                            <div class="input-control"><label for="spacingY">Dikey Boşluk</label><input type="number" id="spacingY" value="0" min="0"></div>
+                        </div>
+                        <p class="hint mt-2">Grid ve Piksel modları için geçerlidir.</p>
+                    </div>
+                </div>
+
+                <!-- Arka plan temizleme -->
+                <div class="accordion" id="accBg">
+                    <button class="accordion-trigger" type="button">
+                        <span><i class="fa-solid fa-eraser"></i> Arka Plan Temizleme</span>
+                        <i class="fa-solid fa-chevron-down chevron"></i>
+                    </button>
+                    <div class="accordion-content hidden">
+                        <label class="check"><input type="checkbox" id="bgEnabled"> Seçili rengi şeffaf yap</label>
+                        <div class="input-row mt-2 align-end">
+                            <div class="input-control shrink">
+                                <label for="bgColor">Renk</label>
+                                <input type="color" id="bgColor" value="#ffffff">
                             </div>
-                            <div class="input-control">
-                                <label for="spacingY">Dikey Boşluk (Spacing)</label>
-                                <input type="number" id="spacingY" value="0" min="0">
-                            </div>
+                            <button class="btn-secondary compact" id="btnPickBg" type="button" title="Görselden renk seç"><i class="fa-solid fa-eye-dropper"></i> Görselden seç</button>
+                            <button class="btn-secondary compact" id="btnAutoBg" type="button" title="Sol üst köşedeki rengi al"><i class="fa-solid fa-crop-simple"></i> Köşe</button>
+                        </div>
+                        <div class="input-control mt-2">
+                            <label for="bgTol">Tolerans: <strong id="bgTolVal">16</strong></label>
+                            <input type="range" id="bgTol" min="0" max="160" value="16">
+                        </div>
+                        <p class="hint mt-2">Yapay zekâ ile üretilen görsellerdeki düz arka planı temizlemek için idealdir.</p>
+                    </div>
+                </div>
+
+                <!-- Dışa aktarma -->
+                <div class="export-settings">
+                    <h3>Dışa Aktarma</h3>
+                    <div class="input-row">
+                        <div class="input-control">
+                            <label for="prefixInput">Dosya ön eki</label>
+                            <input type="text" id="prefixInput" value="sprite_">
+                        </div>
+                        <div class="input-control">
+                            <label for="namingSelect">Adlandırma</label>
+                            <select id="namingSelect">
+                                <option value="seq">sprite_1</option>
+                                <option value="pad">sprite_001</option>
+                                <option value="rowcol">sprite_r1_c1</option>
+                            </select>
                         </div>
                     </div>
+                    <div class="input-row mt-2">
+                        <div class="input-control">
+                            <label for="formatSelect">Format</label>
+                            <select id="formatSelect">
+                                <option value="image/png">PNG (şeffaf)</option>
+                                <option value="image/webp">WebP</option>
+                                <option value="image/jpeg">JPEG</option>
+                            </select>
+                        </div>
+                        <div class="input-control">
+                            <label for="scaleSelect">Ölçek</label>
+                            <select id="scaleSelect">
+                                <option value="1">1× (orijinal)</option>
+                                <option value="2">2×</option>
+                                <option value="3">3×</option>
+                                <option value="4">4×</option>
+                                <option value="8">8×</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="checks mt-2">
+                        <label class="check"><input type="checkbox" id="optTrim"> Boş kenarları kırp (trim)</label>
+                        <label class="check"><input type="checkbox" id="optSkipEmpty"> Tamamen boş kareleri atla</label>
+                        <label class="check"><input type="checkbox" id="optOnlySelected"> Sadece seçili kareleri aktar</label>
+                        <label class="check"><input type="checkbox" id="optAtlas" checked> Atlas JSON (koordinatlar) ekle</label>
+                    </div>
+                    <div class="input-control mt-2" id="padRow">
+                        <label for="exportPad">Kare çevresine boşluk (px)</label>
+                        <input type="number" id="exportPad" value="0" min="0">
+                    </div>
                 </div>
 
-                <!-- Export Preferences -->
-                <div class="export-settings">
-                    <h3>Dışa Aktarma Ayarları</h3>
-                    <div class="input-control">
-                        <label for="prefixInput">Dosya Ön Eki</label>
-                        <input type="text" id="prefixInput" value="sprite_">
-                    </div>
-                    <div class="input-control mt-2">
-                        <label for="formatSelect">Dosya Formatı</label>
-                        <select id="formatSelect">
-                            <option value="image/png">PNG (Şeffaf Arka Plan)</option>
-                            <option value="image/jpeg">JPEG (Kayıplı/Küçük Boyut)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Action Button -->
                 <button class="btn-primary" id="btnExportAll" disabled>
-                    <span class="btn-text"><i class="fa-solid fa-file-zipper"></i> Tümünü Böl ve ZIP İndir</span>
+                    <span class="btn-text"><i class="fa-solid fa-file-zipper"></i> Böl ve ZIP İndir</span>
                     <span class="btn-loading hidden"><i class="fa-solid fa-spinner fa-spin"></i> İşleniyor...</span>
                 </button>
+                <button class="btn-secondary mt-2" id="btnExportSheet" disabled title="Kareleri tek bir düzenli sprite sheet'e paketler">
+                    <i class="fa-solid fa-border-all"></i> Düzenli Sprite Sheet İndir
+                </button>
 
-                <!-- Status Progress -->
                 <div class="progress-container hidden" id="progressContainer">
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="progressFill"></div>
-                    </div>
-                    <span class="progress-text" id="progressText">0% tamamlandı</span>
+                    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                    <span class="progress-text" id="progressText">0%</span>
                 </div>
+
+                <button class="link-btn" id="btnReset" type="button"><i class="fa-solid fa-rotate-left"></i> Ayarları sıfırla</button>
             </section>
         </aside>
 
-        <!-- Main Workspace Area -->
+        <!-- Çalışma alanı -->
         <main class="workspace">
             <div class="workspace-header">
                 <div class="image-meta" id="imageMeta">
                     <span class="meta-item"><i class="fa-regular fa-image"></i> Görsel yüklenmedi</span>
                 </div>
                 <div class="workspace-actions">
-                    <button class="action-btn" id="btnZoomIn" title="Yakınlaştır"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
-                    <button class="action-btn" id="btnZoomOut" title="Uzaklaştır"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
-                    <button class="action-btn" id="btnZoomReset" title="Sıfırla"><i class="fa-solid fa-arrows-to-eye"></i></button>
+                    <div class="btn-group">
+                        <button class="action-btn" id="btnToggleGrid" title="Izgarayı göster/gizle (G)"><i class="fa-solid fa-border-none"></i></button>
+                        <button class="action-btn" id="btnToggleLabels" title="Numaraları göster/gizle (N)"><i class="fa-solid fa-hashtag"></i></button>
+                        <button class="action-btn" id="btnBgCycle" title="Zemin rengini değiştir (B)"><i class="fa-solid fa-chess-board"></i></button>
+                    </div>
+                    <div class="btn-group">
+                        <button class="action-btn" id="btnZoomOut" title="Uzaklaştır (−)"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                        <button class="zoom-label" id="zoomLabel" title="Gerçek boyut (1)">100%</button>
+                        <button class="action-btn" id="btnZoomIn" title="Yakınlaştır (+)"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        <button class="action-btn" id="btnZoomFit" title="Ekrana sığdır (F)"><i class="fa-solid fa-expand"></i></button>
+                    </div>
+                    <button class="action-btn" id="btnTogglePanel" title="Kare / animasyon panelini aç-kapat (P)"><i class="fa-solid fa-table-columns"></i></button>
+                    <button class="action-btn" id="btnHelp" title="Kısayollar (?)"><i class="fa-regular fa-keyboard"></i></button>
                 </div>
             </div>
 
-            <!-- Visual Canvas Board -->
             <div class="board-wrapper" id="boardWrapper">
-                <div class="grid-board" id="gridBoard">
-                    <div class="board-placeholder" id="boardPlaceholder">
-                        <i class="fa-solid fa-images placeholder-icon"></i>
-                        <p>Düzenleyiciyi başlatmak için bir resim yükleyin</p>
-                        <span>Sürükleyip bırakabilir veya sol taraftaki alana tıklayabilirsiniz.</span>
-                    </div>
-                    <img id="sourceImage" src="" alt="Source Sprite Sheet" style="display: none;">
+                <div class="board-placeholder" id="boardPlaceholder">
+                    <i class="fa-solid fa-images placeholder-icon"></i>
+                    <p>Başlamak için bir görsel yükleyin</p>
+                    <span>Sürükleyip bırakın, soldaki alana tıklayın veya panodan yapıştırın.</span>
+                </div>
+                <div class="grid-board" id="gridBoard" data-bg="checker" style="display:none">
+                    <canvas id="sourceCanvas"></canvas>
                     <canvas id="overlayCanvas"></canvas>
                 </div>
+                <div class="drop-overlay hidden" id="dropOverlay"><i class="fa-solid fa-cloud-arrow-up"></i> Bırakarak yükle</div>
             </div>
+
+            <footer class="status-bar">
+                <span id="statusCoords">X: –, Y: –</span>
+                <span id="statusCells">0 kare</span>
+                <span id="statusSel">0 seçili</span>
+                <span class="status-hint">Tekerlek: yakınlaştır • Sürükle: kaydır • Shift/Ctrl+tık: çoklu seçim • Del: kareyi dışla</span>
+            </footer>
         </main>
 
-        <!-- Cell Details Inspector (Popup Drawer) -->
-        <div class="cell-inspector hidden" id="cellInspector">
-            <div class="inspector-header">
-                <h3>Kare Detayı</h3>
-                <button class="close-btn" id="btnCloseInspector"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="inspector-body">
-                <div class="preview-box">
-                    <canvas id="cellPreviewCanvas"></canvas>
+        <!-- Sağ panel: kare detayı + animasyon -->
+        <aside class="side-panel" id="sidePanel">
+            <section class="panel-section">
+                <div class="inspector-header"><h3><i class="fa-solid fa-crop"></i> Kare Detayı</h3></div>
+                <div class="inspector-body">
+                    <div class="preview-box"><canvas id="cellPreviewCanvas" width="1" height="1"></canvas></div>
+                    <div class="inspector-info" id="inspectorInfo">
+                        <p class="muted">Bir kare seçmek için görsele tıklayın.</p>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn-secondary" id="btnDownloadCell" disabled><i class="fa-solid fa-download"></i> İndir</button>
+                        <button class="btn-secondary" id="btnCopyCell" disabled title="Panoya kopyala"><i class="fa-regular fa-copy"></i></button>
+                        <button class="btn-secondary" id="btnToggleExclude" disabled title="Dışla / dahil et (Del)"><i class="fa-solid fa-eye-slash"></i></button>
+                    </div>
                 </div>
-                <div class="inspector-info">
-                    <p><strong>Dizin:</strong> <span id="inspectorIndex">#0 (0, 0)</span></p>
-                    <p><strong>Konum:</strong> <span id="inspectorCoords">X: 0, Y: 0</span></p>
-                    <p><strong>Boyut:</strong> <span id="inspectorSize">64x64 px</span></p>
+            </section>
+
+            <section class="panel-section">
+                <div class="inspector-header">
+                    <h3><i class="fa-solid fa-film"></i> Animasyon Önizleme</h3>
+                    <span class="muted small" id="animFrameLabel">0/0</span>
                 </div>
-                <button class="btn-secondary" id="btnDownloadCell">
-                    <i class="fa-solid fa-download"></i> Bu Kareyi İndir
-                </button>
-            </div>
+                <div class="inspector-body">
+                    <div class="preview-box anim-box"><canvas id="animCanvas" width="1" height="1"></canvas></div>
+                    <div class="input-row align-end">
+                        <button class="btn-secondary compact" id="btnAnimPlay" disabled><i class="fa-solid fa-play"></i></button>
+                        <div class="input-control">
+                            <label for="animFps">Hız: <strong id="animFpsVal">8</strong> FPS</label>
+                            <input type="range" id="animFps" min="1" max="30" value="8">
+                        </div>
+                    </div>
+                    <p class="hint">2+ kare seçiliyse yalnızca onlar, aksi halde dışlanmayan tüm kareler oynatılır.</p>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <!-- Kısayol penceresi -->
+    <div class="modal hidden" id="helpModal">
+        <div class="modal-card">
+            <div class="inspector-header"><h3>Klavye Kısayolları</h3><button class="close-btn" id="btnCloseHelp"><i class="fa-solid fa-xmark"></i></button></div>
+            <ul class="shortcut-list">
+                <li><kbd>Tekerlek</kbd> yakınlaştır / uzaklaştır (imleç noktasına)</li>
+                <li><kbd>Sürükle</kbd> / <kbd>Orta tuş</kbd> ile kaydır &nbsp; <kbd>Çift tık</kbd> kareyi dışla</li>
+                <li><kbd>F</kbd> ekrana sığdır &nbsp; <kbd>1</kbd> gerçek boyut &nbsp; <kbd>+</kbd><kbd>−</kbd> zoom</li>
+                <li><kbd>Tık</kbd> kare seç &nbsp; <kbd>Ctrl</kbd>+tık ekle/çıkar &nbsp; <kbd>Shift</kbd>+tık aralık</li>
+                <li><kbd>Ctrl</kbd>+<kbd>A</kbd> hepsini seç &nbsp; <kbd>Esc</kbd> seçimi kaldır</li>
+                <li><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> seçimi hareket ettir</li>
+                <li><kbd>Del</kbd> / <kbd>X</kbd> seçili kareleri dışla / dahil et</li>
+                <li><kbd>G</kbd> ızgara &nbsp; <kbd>N</kbd> numaralar &nbsp; <kbd>B</kbd> zemin &nbsp; <kbd>P</kbd> panel</li>
+                <li><kbd>K</kbd> animasyonu oynat / durdur</li>
+                <li><kbd>Ctrl</kbd>+<kbd>V</kbd> panodan görsel yapıştır &nbsp; <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ZIP indir</li>
+            </ul>
         </div>
     </div>
 
-    <!-- JS Logic -->
+    <div class="toast-container" id="toastContainer"></div>
+
     <script src="app.js"></script>
 </body>
 </html>
